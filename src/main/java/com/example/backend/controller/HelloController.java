@@ -29,4 +29,9 @@ public class HelloController {
     public List<Reaction> getAllReactions(){
         return reactionRepo.findAll();
     }
+
+    @GetMapping("/api/reactions/leaderboard")
+    public List<Reaction> getLeaderboard(){
+        return reactionRepo.findAllByOrderByReactionTimeAsc();
+    }
 }
