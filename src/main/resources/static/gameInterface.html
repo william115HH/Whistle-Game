@@ -2,22 +2,37 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Whistle Reaction Game</title>
     <link rel="stylesheet" href="gameInterface.css">
 </head>
 <body>
-<h1>Whistle Reaction Game</h1>
-<div class="game-container">
-    <input id="username" placeholder="Enter your name">
-    <br><br>
-    <button id="start" onclick="startGame()">Start</button>
-    <h2 id="gameStatus"></h2>
-    <h2 id="reaction"></h2>
-</div>
-<div class="leaderboard-container">
-    <h2>Leaderboard</h2>
-    <ol id="leaderboard"></ol>
-</div>
-<script src="gameInterface.js"></script>
+    <main class="page-container">
+        <h1>Whistle Reaction Game</h1>
+
+        <div class="content-layout">
+            <section class="game-container">
+                <input
+                    id="username"
+                    type="text"
+                    placeholder="Enter your name"
+                    maxlength="20"
+                    aria-label="Player username"
+                >
+
+                <button id="start" onclick="startGame()">Start</button>
+                <button id ="react" type="button" class="hidden" disabled> Tap to React!</button>
+                <h2 id="gameStatus" aria-live="polite"></h2>
+                <h2 id="reaction" aria-live="polite"></h2>
+            </section>
+
+            <section class="leaderboard-container">
+                <h2>Leaderboard</h2>
+                <ol id="leaderboard"></ol>
+            </section>
+        </div>
+    </main>
+
+    <script src="gameInterface.js"></script>
 </body>
 </html>

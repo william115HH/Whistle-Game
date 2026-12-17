@@ -1,11 +1,14 @@
 package com.example.backend.repository;
 
 import com.example.backend.model.Reaction;
-import org.springframework.data.jpa.repository.JpaRepository;
-import java.util.List;
 import com.example.backend.dto.LeaderboardEntry;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+
 
 public interface ReactionRepository extends JpaRepository<Reaction, Long> {
     @Query("""
@@ -16,4 +19,6 @@ public interface ReactionRepository extends JpaRepository<Reaction, Long> {
         ORDER BY MIN(r.reactionTime) ASC
     """)
     List<LeaderboardEntry> findPersonalBests(Pageable pageable);
+    Optional<Reaction> findFirstByUserIDOrderByReactionTimeAsc(String userID);
+
 }

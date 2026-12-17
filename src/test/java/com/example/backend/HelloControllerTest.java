@@ -1,6 +1,7 @@
 package com.example.backend;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.example.backend.controller.HelloController;
 import com.example.backend.repository.ReactionRepository;
@@ -139,4 +140,28 @@ public class HelloControllerTest {
         .andExpect(jsonPath("$[1].userID").value("Alex"))
         .andExpect(jsonPath("$[1].reactionTime").value(250));
 }
+
+    @Test
+    public void personalBestReturnFastestReaction() throws Exception {
+        Reaction best = new Reaction ("test", 150);
+
+        when(reactionRepo.findFirstByUserIDOrderByReactionTimeAsc("test"))
+            .thenReturn(Optional.of(best));
+        
+        mockMvc.perform(get("/api/reactions/personal-best")
+                .param("userID", "test"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.userID").value("test"))
+            .andExpect(jsonPath("$.reactionTime").value(150));
+    }
+
+    @Test
+    public void personalBestNotFound() throws Exception{
+        when(reactionRepo.findFirstByUserIDOrderByReactionTimeAsc("nonexistent"))
+            .thenReturn(Optional.empty());
+        
+        mockMvc.perform(get("/api/reactions/personal-best")
+                .param("userID", "UnknownPlayer"))
+            .andExpect(status().isNotFound());
+    }
 }

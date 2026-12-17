@@ -48,4 +48,11 @@ public class HelloController {
     public List<LeaderboardEntry> getLeaderboard(){
         return reactionRepo.findPersonalBests(PageRequest.of(0, 10));
     }
+
+    @GetMapping("/api/reactions/personal-best")
+    public ResponseEntity<?> getPersonalBest(@RequestParam String userID){
+        return reactionRepo.findFirstByUserIDOrderByReactionTimeAsc(userID)
+            .<ResponseEntity<?>>map(reaction -> ResponseEntity.ok(reaction))
+            .orElseGet(() -> ResponseEntity.notFound().build());
+    }
 }

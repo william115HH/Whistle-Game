@@ -4,83 +4,258 @@ let whistleTimer = null;
 let whistleAudio = new Audio("Whistle.wav")
 let gameRunning = false
 let reactionRecorded = false;
+let roundId = 0;
+
+function updateGameStatus(message, state) {
+    const status = document.getElementById("gameStatus");
+
+    status.innerText = message;
+    status.className = state;
+}
+
+function updateReactButton(state) {
+    const button = document.getElementById("react");
+
+    button.className = state;
+    button.disabled = state === "hidden";
+
+    if (state === "waiting") {
+        button.innerText = "Wait for Whistle...";
+    } else if (state === "ready") {
+        button.innerText = "TAP NOW!";
+    }
+}
 
 function startGame(){
     if(gameRunning) return
+    roundId++;
     gameRunning = true
+    updateReactButton("waiting");
     document.getElementById("start").disabled = true
     reactionRecorded = false
     whistlePlayed = false;
     startTime = null;
     document.getElementById("reaction").innerText = ""
-    document.getElementById("gameStatus").innerText = "Wait for the whistle"
+    updateGameStatus("Wait for the whistle", "waiting");
     let delay = 1000 + Math.random()*4000;
 
     if(whistleTimer)
     {
         clearTimeout(whistleTimer)
     }
-    whistleTimer = setTimeout(() => {
-        whistleTimer = null
-        whistleAudio.pause()
-        whistleAudio.currentTime = 0
-        whistleAudio.play()
-        startTime = performance.now()
-        whistlePlayed = true
-        document.getElementById("gameStatus").innerText = "Press Spacebar!"
-    }, delay)
+const currentRoundId = roundId;
+
+whistleTimer = setTimeout(async () => {
+    whistleTimer = null;
+
+    if (!gameRunning || currentRoundId !== roundId) {
+        return;
+    }
+
+    try {
+        whistleAudio.pause();
+        whistleAudio.currentTime = 0;
+
+        await whistleAudio.play();
+
+        if (!gameRunning || currentRoundId !== roundId) {
+            whistleAudio.pause();
+            return;
+        }
+
+        startTime = performance.now();
+        whistlePlayed = true;
+
+        updateGameStatus("Press Spacebar!", "ready");
+        updateReactButton("ready");
+
+    } catch (error) {
+        console.error("Whistle playback failed:", error);
+
+        if (currentRoundId !== roundId || !gameRunning) {
+            return;
+        }
+
+        gameRunning = false;
+        whistlePlayed = false;
+        startTime = null;
+
+        document.getElementById("start").disabled = false;
+
+        updateReactButton("hidden");
+
+        updateGameStatus(
+            "Whistle could not play. Please try again.",
+            "false-start"
+        );
+    }
+}, delay);
 }
 
-document.addEventListener("keydown", function(event){
-    if(event.repeat) return;
-    if(event.code === "Space" && !reactionRecorded && gameRunning){
-        if(!whistlePlayed){
-            gameRunning = false
-            document.getElementById("start").disabled = false
-            clearTimeout(whistleTimer)
-            whistleTimer = null
-            document.getElementById("gameStatus").innerText = "False Start! Wait for the whistle"
-            startTime = null;
-            return
+function handleReaction() {
+    if (!gameRunning || reactionRecorded) {
+        return;
+    }
+
+    if (!whistlePlayed) {
+        gameRunning = false;
+
+        clearTimeout(whistleTimer);
+        whistleTimer = null;
+
+        document.getElementById("start").disabled = false;
+        updateReactButton("hidden");
+
+        updateGameStatus(
+            "False Start! Wait for the whistle.",
+            "false-start"
+        );
+
+        startTime = null;
+        return;
+    }
+
+    if (startTime !== null) {
+        reactionRecorded = true;
+
+        const reactionTime = Math.round(
+            performance.now() - startTime
+        );
+
+        whistlePlayed = false;
+        gameRunning = false;
+        startTime = null;
+
+        document.getElementById("reaction").innerText =
+            "Reaction Time: " + reactionTime + " ms";
+
+        updateGameStatus(
+            "Saving reaction...",
+            "completed"
+        );
+
+        document.getElementById("start").disabled = false;
+        updateReactButton("hidden");
+
+        const user = document.getElementById("username").value.trim();
+
+        saveReaction(user, reactionTime, roundId);
+    }
+}
+
+document.addEventListener("keydown", function(event) {
+    if (event.code === "Space" && !event.repeat) {
+        event.preventDefault();
+        handleReaction();
+    }
+});
+
+document.getElementById("react").addEventListener("click", handleReaction);
+
+async function saveReaction(user, reactionTime, currentRoundId) {
+    let previousBest;
+
+    try {
+        previousBest = await getPersonalBest(user);
+    } catch (error) {
+        console.error("Failed to retrieve personal best:", error);
+        
+        if (currentRoundId === roundId){
+            updateGameStatus(
+                "Could not retrieve personal best.",
+                "false-start"
+            );
         }
-        if(startTime !== null){
-            reactionRecorded = true
-            clearTimeout(whistleTimer)
-            let reactionTime = Math.round(performance.now()) - Math.round(startTime);
-            whistlePlayed = false
-            gameRunning = false
-            startTime = null;
-            document.getElementById("reaction").innerText = "Reaction Time: " + reactionTime + " ms"
-            document.getElementById("gameStatus").innerText = "Reaction Recorded! Click Start to play again."
-            document.getElementById("start").disabled = false
-            let user = document.getElementById("username").value.trim();
-            fetch(`/api/reactions/submit?userID=${encodeURIComponent(user)}&reactionTime=${reactionTime}`,{method: "POST"})
-            .then(response => {
-                if(!response.ok) {
-                    throw new Error("Failed to save reaction time");
-                }
+        return;
+    }
 
-                loadLeaderboard();
-            })
-            .catch(error => {
-                console.error("Error submitting reaction time:", error);
+    try {
+        const response = await fetch(
+            `/api/reactions/submit?userID=${encodeURIComponent(user)}&reactionTime=${reactionTime}`,
+            { method: "POST" }
+        );
 
-                document.getElementById("gameStatus").innerText = "Error submitting reaction time. Please try again.";
-            })
+        if (!response.ok) {
+            throw new Error("Failed to save reaction");
+        }
+    } catch (error) {
+        console.error("Failed to save reaction:", error);
+
+        if (currentRoundId === roundId) {
+            updateGameStatus(
+                "Score could not be saved. Please try again.",
+                "false-start");
+        }
+
+        return;
+    }
+
+    try {
+        await loadLeaderboard();
+    } catch (error) {
+        console.error("Failed to refresh leaderboard:", error);
+        if(currentRoundId === roundId){
+            updateGameStatus(
+                "Score saved, but leaderboard could not refresh.",
+                "false-start"
+            );
+        }
+        return;
+    }
+
+    if (previousBest === null || reactionTime < previousBest.reactionTime) {
+        if (currentRoundId === roundId) {
+            updateGameStatus(
+                "New Personal Best! 🎉",
+                "completed"
+            );
+        }
+    } else {
+        if (currentRoundId === roundId) {
+            updateGameStatus(
+                `Reaction recorded! Personal best: ${previousBest.reactionTime} ms`,
+                "completed"
+            );
         }
     }
-})
+}
 
-function loadLeaderboard(){
-    fetch("/api/reactions/leaderboard")
-    .then(res => res.json())
-    .then(data => {
-        let board = document.getElementById("leaderboard")
-        board.innerHTML = ""
-        data.forEach((player,index) => {
-            let li = document.createElement("li")
-            li.innerText = player.userID + " - " + player.reactionTime + " ms"
-            board.appendChild(li);
+function loadLeaderboard() {
+    return fetch("/api/reactions/leaderboard")
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Failed to load leaderboard");
+            }
+
+            return response.json();
+        })
+        .then(data => {
+            const board = document.getElementById("leaderboard");
+            board.innerHTML = "";
+
+            data.forEach(player => {
+                const li = document.createElement("li");
+
+                li.innerText =
+                    player.userID + " - " + player.reactionTime + " ms";
+
+                board.appendChild(li);
+            });
         });
-    });
+}
+
+async function getPersonalBest(user) {
+    const response = await fetch(
+        `/api/reactions/personal-best?userID=${encodeURIComponent(user)}`
+    );
+
+    if (response.status === 404) {
+        return null;
+    }
+
+    if (!response.ok) {
+        throw new Error("Failed to retrieve personal best");
+    }
+
+    return await response.json();
 }

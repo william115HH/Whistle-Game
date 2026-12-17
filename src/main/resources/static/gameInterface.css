@@ -44,40 +44,39 @@
 body {
     background-color: var(--background);
     color: var(--text);
-
     font-family: Arial, Helvetica, sans-serif;
-
     margin: 0;
     padding: var(--spacing-xl) var(--spacing-md);
-
     min-height: 100vh;
+}
 
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
+.page-container {
+    width: 100%;
+    max-width: 75rem;
+    margin: 0 auto;
+}
+
+.content-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--spacing-xl);
+    align-items: start;
 }
 
 .game-container {
     background-color: var(--surface);
-
-    width: 90%;
-    max-width: var(--container-width);
-
-    margin: 0 auto;
+    width: 100%;
+    min-width: 0;
     padding: var(--spacing-xl);
-
     border-radius: var(--radius-lg);
-
     box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.3);
-
     text-align: center;
 }
 
 h1 {
     color: var(--primary);
-
     font-size: clamp(1.75rem, 4vw, 2.5rem);
-
+    text-align: center;
     margin-top: 0;
     margin-bottom: var(--spacing-xl);
 }
@@ -192,11 +191,10 @@ h2 {
 
 
 .leaderboard-container {
-    background-color: var(--background);
-
-    margin-top: var(--spacing-xl);
+    background-color: var(--surface);
+    min-width: 0;
+    margin-top: 0;
     padding: var(--spacing-lg);
-
     border-radius: var(--radius-md);
 }
 
@@ -254,15 +252,16 @@ h2 {
 }
 
 /* Responsive design */
-
-@media (max-width: 600px) {
-
+@media (max-width: 800px) {
     body {
-        padding: var(--spacing-md) var(--spacing-xs);
+        padding: var(--spacing-md);
+    }
+
+    .content-layout {
+        grid-template-columns: 1fr;
     }
 
     .game-container {
-        width: 100%;
         padding: var(--spacing-lg);
     }
 
@@ -301,4 +300,52 @@ h2 {
     #leaderboard li {
         transition: none;
     }
+}
+
+#gameStatus.waiting {
+    color: var(--warning);
+}
+
+#gameStatus.ready {
+    color: var(--success);
+}
+
+#gameStatus.false-start {
+    color: var(--danger);
+}
+
+#gameStatus.completed {
+    color: var(--primary);
+}
+
+#react {
+    display: block;
+    width: min(100%, 16rem);
+    margin: var(--spacing-md) auto;
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 1.25rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+#react.hidden {
+    display: none;
+}
+
+#react.waiting {
+    background-color: var(--warning);
+    color: var(--background);
+}
+
+#react.ready {
+    background-color: var(--success);
+    color: var(--background);
+}
+
+#react:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 0.25rem;
 }
