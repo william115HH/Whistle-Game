@@ -33,7 +33,7 @@ function startGame(){
 
 document.addEventListener("keydown", function(event){
     if(event.repeat) return;
-    if(event.code === "Space" && !reactionRecorded){
+    if(event.code === "Space" && !reactionRecorded && gameRunning){
         if(!whistlePlayed){
             gameRunning = false
             document.getElementById("start").disabled = false
@@ -51,11 +51,22 @@ document.addEventListener("keydown", function(event){
             gameRunning = false
             startTime = null;
             document.getElementById("reaction").innerText = "Reaction Time: " + reactionTime + " ms"
+            document.getElementById("gameStatus").innerText = "Reaction Recorded! Click Start to play again."
             document.getElementById("start").disabled = false
-            let user = document.getElementById("username").value;
-            fetch(`/api/reactions/submit?userID=${user}&reactionTime=${reactionTime}`,{method: "POST"})
-            .then(() => loadLeaderboard())
-            loadLeaderboard()
+            let user = document.getElementById("username").value.trim();
+            fetch(`/api/reactions/submit?userID=${encodeURIComponent(user)}&reactionTime=${reactionTime}`,{method: "POST"})
+            .then(response => {
+                if(!response.ok) {
+                    throw new Error("Failed to save reaction time");
+                }
+
+                loadLeaderboard();
+            })
+            .catch(error => {
+                console.error("Error submitting reaction time:", error);
+
+                document.getElementById("gameStatus").innerText = "Error submitting reaction time. Please try again.";
+            })
         }
     }
 })
@@ -66,10 +77,10 @@ function loadLeaderboard(){
     .then(data => {
         let board = document.getElementById("leaderboard")
         board.innerHTML = ""
-        data.forEach(player => {
+        data.forEach((player,index) => {
             let li = document.createElement("li")
             li.innerText = player.userID + " - " + player.reactionTime + " ms"
-            board.appendChild(li)
-        })
-    })
+            board.appendChild(li);
+        });
+    });
 }

@@ -1,0 +1,304 @@
+/* Global variables */
+:root {
+    /* Colors */
+    --background: #0f172a;
+    --surface: #1e293b;
+    --surface-light: #334155;
+
+    --primary: #38bdf8;
+    --primary-hover: #7dd3fc;
+
+    --text: #f8fafc;
+    --text-muted: #cbd5e1;
+
+    --success: #4ade80;
+    --warning: #facc15;
+    --danger: #f87171;
+
+    /* Leaderboard colors */
+    --gold: #854d0e;
+    --silver: #475569;
+    --bronze: #78350f;
+
+    /* Spacing */
+    --spacing-xs: 0.5rem;
+    --spacing-sm: 0.75rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-xxl: 3rem;
+
+    /* Borders */
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
+
+    /* Layout */
+    --container-width: 40rem;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--background);
+    color: var(--text);
+
+    font-family: Arial, Helvetica, sans-serif;
+
+    margin: 0;
+    padding: var(--spacing-xl) var(--spacing-md);
+
+    min-height: 100vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.game-container {
+    background-color: var(--surface);
+
+    width: 90%;
+    max-width: var(--container-width);
+
+    margin: 0 auto;
+    padding: var(--spacing-xl);
+
+    border-radius: var(--radius-lg);
+
+    box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.3);
+
+    text-align: center;
+}
+
+h1 {
+    color: var(--primary);
+
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+
+    margin-top: 0;
+    margin-bottom: var(--spacing-xl);
+}
+
+h2 {
+    font-size: clamp(1.25rem, 3vw, 1.5rem);
+}
+
+#username {
+    display: block;
+
+    width: 100%;
+    max-width: 20rem;
+
+    margin: 0 auto var(--spacing-lg);
+
+    padding: var(--spacing-sm) var(--spacing-md);
+
+    background-color: var(--background);
+    color: var(--text);
+
+    border: 2px solid var(--surface-light);
+    border-radius: var(--radius-sm);
+
+    font-size: 1rem;
+    text-align: center;
+
+    transition: border-color 0.2s ease;
+}
+
+#username:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+#username::placeholder {
+    color: var(--text-muted);
+}
+
+#start {
+    display: block;
+
+    width: min(100%, 16rem);
+
+    margin: 0 auto;
+
+    padding: 0.9rem 2rem;
+
+    background-color: var(--primary);
+    color: var(--background);
+
+    border: none;
+    border-radius: var(--radius-md);
+
+    font-size: 1.25rem;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+#start:hover:not(:disabled) {
+    background-color: var(--primary-hover);
+    transform: translateY(-0.15rem);
+}
+
+#start:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+#start:disabled {
+    background-color: #64748b;
+    color: var(--text);
+
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+#start:focus-visible,
+#username:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 0.25rem;
+}
+
+#gameStatus {
+    color: var(--warning);
+
+    font-size: clamp(1.1rem, 3vw, 1.5rem);
+
+    margin-top: var(--spacing-xl);
+    margin-bottom: var(--spacing-md);
+
+    min-height: 2rem;
+
+    overflow-wrap: anywhere;
+}
+
+#reaction {
+    color: var(--success);
+
+    font-size: clamp(1.5rem, 5vw, 2.25rem);
+    font-weight: bold;
+
+    margin-top: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+
+    min-height: 2.75rem;
+}
+
+
+.leaderboard-container {
+    background-color: var(--background);
+
+    margin-top: var(--spacing-xl);
+    padding: var(--spacing-lg);
+
+    border-radius: var(--radius-md);
+}
+
+.leaderboard-container h2 {
+    color: var(--primary);
+
+    margin-top: 0;
+    margin-bottom: var(--spacing-lg);
+}
+
+
+
+#leaderboard {
+    width: 100%;
+
+    margin: 0 auto;
+    padding-left: 2rem;
+
+    text-align: left;
+}
+
+#leaderboard li {
+    background-color: var(--surface-light);
+
+    color: var(--text);
+
+    padding: var(--spacing-sm) var(--spacing-md);
+    margin-bottom: var(--spacing-sm);
+
+    border-radius: var(--radius-sm);
+
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+
+    overflow-wrap: anywhere;
+
+    transition: background-color 0.2s ease;
+}
+
+/* First place */
+#leaderboard li:nth-child(1) {
+    background-color: var(--gold);
+    color: #fef08a;
+}
+
+/* Second place */
+#leaderboard li:nth-child(2) {
+    background-color: var(--silver);
+    color: #f8fafc;
+}
+
+/* Third place */
+#leaderboard li:nth-child(3) {
+    background-color: var(--bronze);
+    color: #fed7aa;
+}
+
+/* Responsive design */
+
+@media (max-width: 600px) {
+
+    body {
+        padding: var(--spacing-md) var(--spacing-xs);
+    }
+
+    .game-container {
+        width: 100%;
+        padding: var(--spacing-lg);
+    }
+
+    .leaderboard-container {
+        padding: var(--spacing-md);
+    }
+
+    #start {
+        width: 100%;
+    }
+
+    #leaderboard {
+        padding-left: 1.5rem;
+    }
+}
+
+@media (max-width: 360px) {
+
+    .game-container {
+        padding: var(--spacing-md);
+    }
+
+    .leaderboard-container {
+        padding: var(--spacing-sm);
+    }
+
+    #leaderboard li {
+        padding: var(--spacing-sm);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    #start,
+    #username,
+    #leaderboard li {
+        transition: none;
+    }
+}
