@@ -164,4 +164,27 @@ public class HelloControllerTest {
                 .param("userID", "UnknownPlayer"))
             .andExpect(status().isNotFound());
     }
+
+    @Test
+    public void zeroReactionTimeShouldReturnBadRequest() throws Exception {
+        mockMvc.perform(post("/api/reactions/submit")
+                .param("userID", "William")
+                .param("reactionTime", "0"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string(
+                    "Reaction time must be between 1 and 10000 ms."
+                ));
+
+        verify(reactionRepo, never()).save(any(Reaction.class));
+    }
+
+    @Test
+    public void minimumReactionTimeShouldBeAccepted() throws Exception {
+        mockMvc.perform(post("/api/reactions/submit")
+                .param("userID", "William")
+                .param("reactionTime", "1"))
+                .andExpect(status().isOk());
+
+        verify(reactionRepo, times(1)).save(any(Reaction.class));
+    }
 }

@@ -85,7 +85,6 @@ Pressing or tapping before the whistle results in a false start.
 | POST | `/api/reactions/submit` | Saves a valid reaction time |
 | GET | `/api/reactions/leaderboard` | Returns the top 10 personal-best scores |
 | GET | `/api/reactions/personal-best` | Returns a player's fastest recorded reaction |
-| GET | `/api/reactions/all` | Retrieves all recorded reactions |
 
 ### Example API Request
 
@@ -159,4 +158,5 @@ The application separates frontend interaction, backend request handling, and da
 **William Hannah**
 
 Computer Science Student | University of Mary Washington
+
 [GitHub](https://github.com/william115HH)

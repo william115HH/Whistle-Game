@@ -32,16 +32,11 @@ public class HelloController {
             return ResponseEntity.badRequest().body("Username cannot exceed 20 characters.");
         }
 
-        if(reactionTime < 0 || reactionTime > 10000){
-            return ResponseEntity.badRequest().body("Reaction time must be between 0 and 10000 ms.");
+        if(reactionTime < 1 || reactionTime > 10000){
+            return ResponseEntity.badRequest().body("Reaction time must be between 1 and 10000 ms.");
         }
         reactionRepo.save(new Reaction(userID.trim(), reactionTime));
         return ResponseEntity.ok("Reaction recorded for " + userID.trim() + ": " + reactionTime + " ms");
-    }
-
-    @GetMapping("/api/reactions/all")
-    public List<Reaction> getAllReactions(){
-        return reactionRepo.findAll();
     }
 
     @GetMapping("/api/reactions/leaderboard")
