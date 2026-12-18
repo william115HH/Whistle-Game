@@ -259,3 +259,9 @@ async function getPersonalBest(user) {
 
     return await response.json();
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+    loadLeaderboard().catch(error => {
+        console.error("Failed to load leaderboard:", error);
+    });
+});
