@@ -150,6 +150,8 @@ Run the test suite using:
 
 Controller tests use mocked repositories to verify API behavior without requiring a live database.
 
+GitHub Actions automatically builds and tests the application when changes are pushed or pull requests are opened  
+
 ## Project Architecture
 
 The application separates frontend interaction, backend request handling, and data persistence.
